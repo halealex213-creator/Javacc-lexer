@@ -1,0 +1,76 @@
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+public class LexerGUI extends JFrame {
+    private JTextArea inputArea;
+    private JTextArea outputArea;
+    private JButton analyzeButton;
+    private JButton clearButton;
+
+    public LexerGUI() {
+        setTitle("JavaCC Lexical Analyzer");
+        setSize(420, 620);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(8, 8));
+
+        // Sample source code
+        inputArea = new JTextArea(
+            "/* Sample Code */\n" +
+            "class MyTest {\n" +
+            "    while (x <= 100 and flag != false) {\n" +
+            "        _count = _count + 1;\n" +
+            "    }\n" +
+            "}"
+        );
+        inputArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+
+        outputArea = new JTextArea();
+        outputArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        outputArea.setEditable(false);
+        outputArea.setBackground(new Color(245, 245, 245));
+
+        // Vertical split pane (top-to-bottom) for mobile screens
+        JSplitPane splitPane = new JSplitPane(
+            JSplitPane.VERTICAL_SPLIT,
+            new JScrollPane(inputArea),
+            new JScrollPane(outputArea)
+        );
+        splitPane.setDividerLocation(250);
+        add(splitPane, BorderLayout.CENTER);
+
+        // Buttons panel
+        JPanel buttonPanel = new JPanel();
+        analyzeButton = new JButton("Analyze Tokens");
+        clearButton = new JButton("Clear");
+
+        buttonPanel.add(analyzeButton);
+        buttonPanel.add(clearButton);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        // Button Actions
+        analyzeButton.addActionListener(e -> runLexer());
+        clearButton.addActionListener(e -> {
+            inputArea.setText("");
+            outputArea.setText("");
+        });
+    }
+
+    private void runLexer() {
+        String sourceCode = inputArea.getText();
+        List<String> tokens = Lexer.tokenize(sourceCode);
+        
+        StringBuilder result = new StringBuilder();
+        for (String token : tokens) {
+            result.append(token).append("\n");
+        }
+        outputArea.setText(result.toString());
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new LexerGUI().setVisible(true);
+        });
+    }
+}
