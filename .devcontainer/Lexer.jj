@@ -1,0 +1,90 @@
+
+options {
+    STATIC = false;
+}
+
+PARSER_BEGIN(Lexer)
+
+import java.io.*;
+import java.util.*;
+
+public class Lexer {
+    public static List<String> tokenize(String input) {
+        List<String> output = new ArrayList<>();
+        Lexer lexer = new Lexer(new StringReader(input));
+        Token t;
+        try {
+            while ((t = lexer.getNextToken()).kind != EOF) {
+                output.add(String.format("Token: %-15s | Lexeme: %s", tokenImage[t.kind], t.image));
+            }
+        } catch (TokenMgrError e) {
+            output.add("LEXICAL ERROR: " + e.getMessage());
+        }
+        return output;
+    }
+}
+
+PARSER_END(Lexer)
+
+/* 1. SKIP WHITESPACE */
+SKIP : {
+    " " | "\t" | "\n" | "\r"
+}
+
+/* 2. SKIP MULTI-LINE COMMENTS */
+SKIP : {
+    "/*" : IN_COMMENT
+}
+<IN_COMMENT> SKIP : {
+    "*/" : DEFAULT
+}
+<IN_COMMENT> MORE : {
+    < ~[] >
+}
+
+/* 3. KEYWORDS */
+TOKEN : {
+      < AND: "and" >
+    | < CLASS: "class" >
+    | < DO: "do" >
+    | < ELSE: "else" >
+    | < FALSE: "false" >
+    | < FOR: "for" >
+    | < IF: "if" >
+    | < TRUE: "true" >
+    | < WHILE: "while" >
+}
+
+/* 4. OPERATORS AND SYMBOLS */
+TOKEN : {
+      < PLUS: "+" >
+    | < MINUS: "-" >
+    | < MULT: "*" >
+    | < DIV: "/" >
+    | < LBRACKET: "[" >
+    | < RBRACKET: "]" >
+    | < LBRACE: "{" >
+    | < RBRACE: "}" >
+    | < LPAREN: "(" >
+    | < RPAREN: ")" >
+    | < DOT: "." >
+    | < COMMA: "," >
+    | < SEMICOLON: ";" >
+    | < EQ: "==" >
+    | < NEQ: "!=" >
+    | < LE: "<=" >
+    | < GE: ">=" >
+    | < LT: "<" >
+    | < GT: ">" >
+    | < ASSIGN: "=" >
+    | < LOGICAL_AND: "&&" >
+
+    | < LOGICAL_OR: "||" >
+    | < NOT: "!" >
+}
+
+/* 5. INTEGER LITERALS AND IDENTIFIERS */
+TOKEN : {
+      < INTEGER_LITERAL: (["0"-"9"])+ >
+    | < IDENTIFIER: ["a"-"z", "A"-"Z", "_"] (["a"-"z", "A"-"Z", "_", "0"-"9"])* >
+}
